@@ -1,0 +1,232 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Note from '../components/Note.astro';
+import RouteMap from '../components/RouteMap.astro';
+import { photos } from '../data/photos';
+import { site } from '../data/site';
+
+const title = 'Canalside Holiday Cottage in Stratford-upon-Avon';
+const description =
+  'Stay in a detached two-bedroom canalside cottage in Stratford-upon-Avon, five minutes’ walk from Stratford Parkway. Explore the cottage and check dates on Airbnb.';
+
+const origin = Astro.site!.href;
+// No street address, no coordinates and no aggregateRating – on purpose.
+// (Location privacy: see DETAILS.md. Ratings belong to Airbnb, not this site.)
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VacationRental',
+  name: site.name,
+  description,
+  url: origin,
+  image: [new URL('/og.jpg', origin).href],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Stratford-upon-Avon',
+    addressRegion: 'Warwickshire',
+    addressCountry: 'GB',
+  },
+  numberOfRooms: 2,
+  occupancy: { '@type': 'QuantitativeValue', maxValue: 4 },
+  petsAllowed: false,
+  smokingAllowed: false,
+  amenityFeature: [
+    'Private patio',
+    'Free on-site parking (2 spaces)',
+    'EV charger (7 kW Type 2, by arrangement)',
+    'Kitchen',
+    'Garden access',
+    'WiFi',
+    'TV with DVD player',
+    'Shared washer and dryer',
+  ].map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
+};
+
+const tourSizes = '(min-width: 1100px) 370px, (min-width: 720px) 50vw, 100vw';
+const halfSizes = '(min-width: 940px) 560px, 100vw';
+---
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <!-- HERO -->
+  <section class="wrap split hero">
+    <div class="stack hero__copy">
+      <p class="hand kicker">You’re very welcome here –</p>
+      <h1 class="h1--home">A little canalside cottage in Stratford-upon-Avon</h1>
+      <svg class="squiggle" aria-hidden="true" width="220" height="14" viewBox="0 0 220 14" fill="none"><path d="M2 8c18-6 34 5 52 0s34-6 52 0 34 5 52 0 34-6 60-1" stroke="#1D3B57" stroke-width="2.5" stroke-linecap="round"></path></svg>
+      <p class="lede hero__lede">Five minutes’ walk from Stratford Parkway, a detached two-bedroom cottage sits in the courtyard of a former spa. Have breakfast on your own patio, wander through the gardens, then head into Stratford for an evening at the theatre.</p>
+      <Note field="Walk to Stratford Parkway – confirm “about 5 minutes”" />
+      <div class="hero__buttons">
+        <a href={site.airbnbUrl} class="btn">Check dates on Airbnb</a>
+        <a href="#look-around" class="btn btn--ghost">Look around the cottage</a>
+      </div>
+      {site.rating.show && (
+        <a href={site.airbnbUrl} class="rating">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#1D3B57"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"></path></svg>
+          <span><strong>{site.rating.value}</strong> out of 5 from {site.rating.reviews} Airbnb reviews · {site.rating.badge}</span>
+        </a>
+      )}
+      {site.rating.show && <Note field="Rating – refresh the score and review count on launch day; confirm “Show it at all?”" />}
+    </div>
+    <div class="hero__media">
+      <Photo
+        src={photos.hero}
+        alt="The white-painted cottage seen from the courtyard garden, with its glazed front door"
+        sizes="(min-width: 1000px) 560px, 100vw"
+        class="r-4x5 hero__photo"
+        eager
+      />
+      <p class="hand hero__note">↑ the front door, from the courtyard</p>
+    </div>
+  </section>
+
+  <!-- AT A GLANCE -->
+  <section aria-label="At a glance" class="wrap glance">
+    <ul>
+      <li>Sleeps up to 4</li>
+      <li>1 double and 1 twin</li>
+      <li>Private patio</li>
+      <li>2 free parking spaces</li>
+    </ul>
+  </section>
+
+  <!-- LOOK AROUND -->
+  <section id="look-around" class="band">
+    <div class="wrap stack section">
+      <div class="stack intro-block">
+        <h2 class="h2">Look around the cottage</h2>
+        <p class="text">In the order you’ll see it: through the courtyard door into the living space, upstairs to the two bedrooms, then back out to your own patio.</p>
+      </div>
+      <div class="tour">
+        <figure>
+          <Photo src={photos.living} alt="Sunny open-plan living room with sofa, rocking chair and dining table, kitchen beyond" sizes={tourSizes} class="r-4x3" />
+          <figcaption><strong>1 · Living space.</strong> Open-plan sitting room with TV/DVD and WiFi, dining table for four and the kitchen, with a door to the garden.</figcaption>
+        </figure>
+        <figure>
+          <Photo src={photos.kitchen} alt="Kitchen with a garden window over the sink, kettle, microwave and electric cooker" sizes={tourSizes} class="r-4x3" />
+          <figcaption><strong>2 · Kitchen.</strong> Cooker, microwave and kettle, with a window over the sink looking onto the garden.</figcaption>
+        </figure>
+        <figure>
+          <Photo src={photos.double} alt="Double bedroom with a cottage window, chest of drawers and painted fireplace" sizes={tourSizes} class="r-4x3" />
+          <figcaption><strong>3 · Double room.</strong> Upstairs, one double bed. The bedrooms are reached by a rather steep staircase.</figcaption>
+        </figure>
+        <figure>
+          <Photo src={photos.twin} alt="Twin bedroom with both single beds made up" sizes={tourSizes} class="r-4x3" />
+          <figcaption><strong>4 · Twin room.</strong> Two full-size singles with good-quality mattresses. One is a guest-style bed that stows under the other to create more space.</figcaption>
+        </figure>
+        <figure>
+          <Photo src={photos.patio} alt="The cottage’s white brick front with a parasol, table and chairs on the patio" sizes={tourSizes} class="r-4x3" />
+          <figcaption><strong>5 · Your patio.</strong> A private garden and patio for your sole use. You’ll find a sun umbrella and seat cushions in the large open part of the outbuildings.</figcaption>
+        </figure>
+        <div class="dashed-card">
+          <p class="hand kicker">Worth knowing</p>
+          <p class="text">The staircase is rather steep, the bedrooms are upstairs and the bathroom (shower only) is downstairs. The cottage is not of palatial proportions: we’ve aimed it at a family of four rather than four full-grown adults. As long as you’re happy with the space, we look forward to welcoming you.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FROM THE GARDEN GATE -->
+  <section id="gate" class="wrap stack gate">
+    <div class="stack intro-block">
+      <h2 class="h2">Which way from the garden gate?</h2>
+      <p class="text">Everything starts at the cottage. Pick a route and we’ll draw it for you.</p>
+    </div>
+    <RouteMap />
+  </section>
+
+  <!-- WEEKEND -->
+  <section class="on-canal">
+    <div class="wrap split section">
+      <div class="stack weekend__copy">
+        <p class="hand kicker weekend__kicker">from your hosts</p>
+        <h2 class="h2">A weekend in Stratford</h2>
+        <p>Where we’d go for breakfast before exploring town, where we’d eat before a performance, and the walk we’d choose on a Sunday morning.</p>
+        <a href="/local-guide/" class="btn btn--cream weekend__btn">Read our local guide</a>
+      </div>
+      <div class="weekend__media">
+        <Photo src={photos.narrowboat} alt="A narrowboat moored on the Stratford Canal beside the towpath" sizes={halfSizes} class="r-4x3" />
+      </div>
+    </div>
+  </section>
+
+  <!-- OLD SPA -->
+  <section class="wrap split spa">
+    <figure class="spa__media">
+      <Photo src={photos.gardens} alt="A wide lawn framed by tall mature trees in the grounds of the old spa" sizes={halfSizes} class="r-4x3" />
+      <figcaption>Please feel free to wander the grounds and gardens. Your private garden and patio, and the seating area in the courtyard between the cottage and the outbuildings, are yours alone. A few areas are kept private for us, and the large wooden table between the cottage and the main house is ours.</figcaption>
+    </figure>
+    <div class="stack spa__copy">
+      <h2 class="h2">The old spa and its gardens</h2>
+      <p class="text">The Grade II listed main house was formerly a spa, part of the Victoria Spa complex – the first property to be named after Princess Victoria, who visited shortly before she became Queen. It sits in five acres of gardens.</p>
+      <p class="text">The house is our home. You’ll have sole use of the detached cottage in the courtyard behind it, with your own garden, patio and parking, and direct access to the canal.</p>
+    </div>
+  </section>
+
+  <!-- PLAN YOUR STAY -->
+  <section id="plan" class="band band--last">
+    <div class="wrap stack section plan">
+      <h2 class="h2">Plan your stay</h2>
+      <div class="facts">
+        <div><h3 class="h3">Beds</h3><p class="text">One double room and one twin room with two full-size singles. Up to 4 guests – best for a family of four rather than four adults.</p></div>
+        <div><h3 class="h3">Stairs &amp; bathroom</h3><p class="text">A rather steep staircase to the bedrooms, which may be difficult for people with reduced mobility or very young children. The bathroom is downstairs, with a shower only.</p></div>
+        <div><h3 class="h3">Outside</h3><p class="text">A private garden and patio, plus a seating area in the courtyard, both for your sole use. Direct access to the canal and the run of the gardens.</p></div>
+        <div><h3 class="h3">Home comforts</h3><p class="text">WiFi and a TV with DVD player. Shared laundry (washer and dryer) and use of a freezer in the outbuildings.</p></div>
+        <div><h3 class="h3">Parking</h3><p class="text">Two free spaces on site, right by your garden and patio.</p></div>
+        <div><h3 class="h3">EV charging</h3><p class="text">{site.ev.power} {site.ev.connector} charger by arrangement, at {site.ev.price}. Please ask before use.</p></div>
+        <div><h3 class="h3">Pets &amp; smoking</h3><p class="text">Sorry, no pets. Strictly no smoking anywhere on the premises or grounds.</p></div>
+        <div><h3 class="h3">Longer stays</h3><p class="text">{site.discounts.week} off week-long stays, {site.discounts.month} off whole-month stays.</p></div>
+      </div>
+      <div class="plan__cta">
+        <a href={site.airbnbUrl} class="btn btn--lg">Check dates on Airbnb</a>
+        <span class="hand plan__signoff">we look forward to welcoming you – {site.hosts}</span>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section { padding-top: 80px; padding-bottom: 80px; gap: 36px; }
+  .intro-block { gap: 8px; max-width: 46rem; }
+
+  .hero { padding-top: 56px; padding-bottom: 32px; }
+  .hero__copy { flex: 1 1 440px; gap: 22px; }
+  .hero__media { flex: 1 1 420px; }
+  .hero__lede { max-width: 34rem; }
+  .squiggle { margin-top: -10px; max-width: 100%; }
+  .hero__buttons { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .rating { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-size: 15px; align-self: flex-start; min-height: 44px; }
+  .rating:hover span { text-decoration: underline; }
+  .rating svg { flex: none; }
+  .hero__media :global(.hero__photo) { box-shadow: 0 1px 0 var(--rule); }
+  .hero__note { margin-top: 10px; font-size: 22px; }
+
+  .glance { padding-top: 8px; padding-bottom: 64px; }
+  .glance ul { padding: 20px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 12px 40px; justify-content: space-between; font-weight: 500; }
+
+  .tour { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 28px 24px; }
+
+  .gate { padding-top: 88px; padding-bottom: 88px; gap: 28px; }
+
+  .weekend__copy { flex: 1 1 440px; gap: 14px; }
+  .weekend__kicker { color: #C9D8E6; }
+  .weekend__btn { align-self: flex-start; }
+  .weekend__media { flex: 1 1 380px; }
+
+  .spa { padding-top: 88px; padding-bottom: 88px; }
+  .spa__media { flex: 1 1 440px; }
+  .spa__copy { flex: 1 1 400px; gap: 16px; }
+
+  .band--last { border-bottom: 0; }
+  .plan { padding-bottom: 96px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 28px 32px; }
+  .facts > div { border-top: 2px solid var(--ink); padding-top: 14px; }
+  .facts h3 { margin-bottom: 6px; }
+  .plan__cta { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; padding-top: 12px; }
+  .plan__signoff { font-size: 24px; }
+
+  @media (max-width: 600px) {
+    .section { padding-top: 56px; padding-bottom: 56px; }
+    .hero { padding-top: 36px; gap: 32px; }
+    .gate, .spa { padding-top: 60px; padding-bottom: 60px; }
+    .glance { padding-bottom: 44px; }
+  }
+</style>

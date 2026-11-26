@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Fill from '../components/Fill.astro';
+import { photos } from '../data/photos';
+import { site, guide } from '../data/site';
+
+const title = 'A Car-Free Weekend in Stratford-upon-Avon';
+const description =
+  'A two-day, car-free itinerary for Stratford-upon-Avon from Stratford Parkway: canal walks, a theatre evening and a Sunday walk to Wilmcote, with our own local recommendations.';
+---
+<Base title={title} description={description}>
+  <section class="wrap split top">
+    <div class="stack top__copy">
+      <p class="hand kicker">our local guide</p>
+      <h1 class="h1">A car-free weekend in Stratford-upon-Avon</h1>
+      <p class="lede">Two days from the train to the theatre and back, built around the canal – the way we’d spend a weekend here ourselves.</p>
+    </div>
+    <div class="top__media">
+      <Photo src={photos.avenue} alt="A leafy tree-lined avenue in the cottage grounds" sizes="(min-width: 900px) 520px, 100vw" class="r-4x3" eager />
+    </div>
+  </section>
+
+  <!-- DAY ONE -->
+  <section class="band">
+    <div class="wrap stack section">
+      <h2 class="h2 h2--sub">Day one: into town</h2>
+      <ol class="itinerary">
+        <li>
+          <span class="hand itinerary__when">Arrive</span>
+          <div class="itinerary__what"><h3 class="h3">Train to Stratford Parkway, then walk to the cottage</h3><p class="text">About five minutes on foot. <a href="/getting-here/#train">Directions with photos</a>.</p></div>
+        </li>
+        <li>
+          <span class="hand itinerary__when">Breakfast</span>
+          <div class="itinerary__what"><h3 class="h3"><Fill value={guide.breakfastName} field="Local Guide – breakfast before exploring town (name)" placeholder="[Our breakfast pick before exploring town]" /></h3><p class="text"><Fill value={guide.breakfastWhy} field="Local Guide – breakfast (why + what to order)" placeholder="[Why we like it, and what to order.]" /></p></div>
+        </li>
+        <li>
+          <span class="hand itinerary__when">Afternoon</span>
+          <div class="itinerary__what"><h3 class="h3">Along the canal into the centre</h3><p class="text">About 30 minutes on the towpath, or via Timothy’s Bridge Road in wet weather. <Fill value={guide.afternoon} field="Local Guide – where you’d spend the afternoon in town" placeholder="[Where we’d spend the afternoon in town.]" /></p></div>
+        </li>
+        <li>
+          <span class="hand itinerary__when">Before the show</span>
+          <div class="itinerary__what"><h3 class="h3"><Fill value={guide.preTheatreName} field="Local Guide – where to eat before a performance" placeholder="[Where we’d eat before a performance]" /></h3><p class="text"><Fill value={guide.preTheatreDetail} field="Local Guide – pre-theatre (how early to book, time to the theatre)" placeholder="[How early to book, and how long it takes to reach the theatre.]" /></p></div>
+        </li>
+        <li>
+          <span class="hand itinerary__when">Evening</span>
+          <div class="itinerary__what"><h3 class="h3">An evening at the theatre</h3><p class="text"><Fill value={guide.homeAfterTheatre} field="Local Guide – getting home after the theatre" placeholder="[Our tip for getting home afterwards – the walk back, or a taxi.]" /></p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- DAY TWO -->
+  <section class="wrap stack section">
+    <h2 class="h2 h2--sub">Day two: out along the canal</h2>
+    <div class="day-two">
+      <ol class="itinerary day-two__list">
+        <li>
+          <span class="hand itinerary__when">Morning</span>
+          <div class="itinerary__what"><h3 class="h3"><Fill value={guide.sundayWalkName} field="Local Guide – your favourite Sunday morning walk" placeholder="[The walk we’d choose on a Sunday morning]" /></h3><p class="text">Out of the garden gate and right along the towpath, about 1.5 miles to Wilmcote. <Fill value={guide.sundayWalkPasses} field="Local Guide – Sunday walk (what you pass on the way)" placeholder="[What you’ll pass on the way.]" /></p></div>
+        </li>
+        <li>
+          <span class="hand itinerary__when">Late morning</span>
+          <div class="itinerary__what"><h3 class="h3">Mary Arden’s Farm</h3><p class="text">One of the Shakespeare family homes, in Wilmcote. <Fill value={guide.maryArden} field="Local Guide – Mary Arden’s Farm (opening season, tickets)" placeholder="[Check opening times for your dates.]" /></p></div>
+        </li>
+        <li>
+          <span class="hand itinerary__when">Lunch</span>
+          <div class="itinerary__what"><h3 class="h3"><Fill value={guide.pubName} field="Local Guide – which of Wilmcote’s two pubs you’d pick" placeholder="[Which of Wilmcote’s two pubs we’d pick]" /></h3><p class="text"><Fill value={guide.pubWhy} field="Local Guide – Wilmcote pub (why)" placeholder="[What makes it worth the walk.]" /></p></div>
+        </li>
+        <li>
+          <span class="hand itinerary__when">Home</span>
+          <div class="itinerary__what"><h3 class="h3">Back along the canal to the cottage, then the train from Parkway</h3><p class="text">Or spend the afternoon in the gardens before you go.</p></div>
+        </li>
+      </ol>
+      <div class="day-two__media">
+        <Photo src={photos.narrowboat} alt="A narrowboat moored on the canal beside the towpath" sizes="(min-width: 900px) 420px, 100vw" class="r-1x1" />
+      </div>
+    </div>
+  </section>
+
+  <section class="on-canal">
+    <div class="wrap cta">
+      <div class="stack cta__copy">
+        <h2 class="h2 cta__h2">Stay by the canal</h2>
+        <p>A detached two-bedroom cottage, five minutes from Stratford Parkway. <a href="/#look-around">Look around the cottage</a>.</p>
+      </div>
+      <a href={site.airbnbUrl} class="btn btn--cream cta__btn">Check dates on Airbnb</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section { padding-top: 72px; padding-bottom: 72px; gap: 32px; }
+  .top { padding-top: 64px; padding-bottom: 48px; }
+  .top__copy { flex: 1 1 460px; gap: 16px; }
+  .top__media { flex: 1 1 360px; }
+
+  .day-two { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+  .day-two > * { min-width: 0; }
+  .day-two__list { flex: 1 1 480px; }
+  .day-two__media { flex: 1 1 340px; }
+
+  .cta { padding-top: 64px; padding-bottom: 64px; display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: center; justify-content: space-between; }
+  .cta__copy { flex: 1 1 420px; min-width: 0; gap: 8px; }
+  .cta__h2 { font-size: clamp(28px, 3.4vw, 40px); }
+  .cta__btn { min-height: 52px; padding: 16px 28px; }
+
+  @media (max-width: 600px) {
+    .section { padding-top: 52px; padding-bottom: 52px; }
+    .top { padding-top: 40px; gap: 32px; }
+  }
+</style>

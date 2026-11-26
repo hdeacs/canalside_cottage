@@ -1,0 +1,23 @@
+---
+import { site } from '../data/site';
+const path = Astro.url.pathname;
+const links = [
+  { href: '/', label: 'The Cottage' },
+  { href: '/getting-here/', label: 'Getting Here' },
+  { href: '/local-guide/', label: 'Local Guide' },
+];
+---
+<header class="site-header">
+  <div class="wrap site-header__in">
+    <a href="/" class="brand">
+      <span class="brand__name">{site.name}</span>
+      <span class="brand__town hand">{site.town}</span>
+    </a>
+    <nav aria-label="Main" class="nav">
+      {links.map((l) => (
+        <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>
+      ))}
+      <a href={site.airbnbUrl} class="btn btn--sm">Check Dates</a>
+    </nav>
+  </div>
+</header>

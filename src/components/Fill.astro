@@ -1,0 +1,12 @@
+---
+// Shows a host-supplied value, or – if it is still blank in DETAILS.md –
+// a visible bracketed placeholder plus an HTML TODO comment.
+interface Props {
+  value?: string | null;
+  field: string;
+  placeholder: string;
+}
+const { value, field, placeholder } = Astro.props;
+const comment = `<!-- TODO(DETAILS.md: ${field}) -->`;
+---
+{value ? value : <><span class="todo">{placeholder}</span><Fragment set:html={comment} /></>}

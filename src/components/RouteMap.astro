@@ -1,0 +1,236 @@
+---
+// “Which way from the garden gate?” – the interactive map.
+// Server-renders all three routes and postcards so it works without
+// JavaScript; a small vanilla script then turns it into a route picker.
+import Photo from './Photo.astro';
+import PhotoPlaceholder from './PhotoPlaceholder.astro';
+import Fill from './Fill.astro';
+import Note from './Note.astro';
+import { photos, optionalPhoto } from '../data/photos';
+import { site, routes } from '../data/site';
+
+const missedTurningPhoto = optionalPhoto('station-missed-turning');
+const cardSizes = '(min-width: 1000px) 340px, (min-width: 700px) 50vw, 90vw';
+---
+<div class="gate-map" data-routemap data-active="">
+  <script is:inline>document.currentScript.parentElement.classList.add('js-on');</script>
+
+  <div role="group" aria-label="Choose a route" class="route-buttons">
+    <button type="button" class="route-btn" data-route="town" aria-pressed="false">Into Stratford</button>
+    <button type="button" class="route-btn" data-route="wilmcote" aria-pressed="false">Towards Wilmcote</button>
+    <button type="button" class="route-btn" data-route="station" aria-pressed="false">From the station</button>
+  </div>
+
+  <div class="gate-map__body">
+    <div class="map-frame">
+      <div class="map-scroll" tabindex="0" role="group" aria-label="Route map – scrolls sideways on small screens">
+        <svg
+          role="img"
+          aria-label="Illustrated map, not to scale: the canal runs from Wilmcote at the top left, past the cottage, down to Stratford town centre at the bottom right. Stratford Parkway station is just south-west of the cottage."
+          viewBox="0 0 960 520"
+          class="map"
+        >
+          <rect x="0" y="0" width="960" height="520" fill="#FFFBF3"></rect>
+          <path d="M30 66 C 150 86, 220 146, 300 188 S 430 250, 520 300 S 700 380, 780 410 S 880 450, 940 472" stroke="#C3D3E0" stroke-width="20" fill="none" stroke-linecap="round"></path>
+          <path d="M30 66 C 150 86, 220 146, 300 188 S 430 250, 520 300 S 700 380, 780 410 S 880 450, 940 472" stroke="#7F9AB2" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-dasharray="2 10"></path>
+          <text x="590" y="370" font-size="20" fill="#4E5560" transform="rotate(22 590 370)">Stratford Canal</text>
+          <text x="40" y="40" font-size="25" fill="#1F2328">Wilmcote ↖</text>
+          <g transform="translate(176 318)"><rect x="0" y="0" width="46" height="34" rx="4" fill="#1D3B57"></rect><path d="M9 26h28M13 9h20v12H13z" stroke="#FFFBF3" stroke-width="2.2" fill="none"></path></g>
+          <text x="92" y="380" font-size="24" fill="#1F2328">Stratford Parkway</text>
+          <g transform="translate(838 400)"><circle cx="20" cy="20" r="20" fill="#B4562F"></circle><circle cx="20" cy="20" r="7" fill="#FFFBF3"></circle></g>
+          <text x="700" y="478" font-size="25" fill="#1F2328">Stratford town centre</text>
+          <circle cx="326" cy="196" r="44" fill="#F3E6C8"></circle>
+          <g transform="translate(300 172)"><path d="M4 32 L4 15 L26 0 L48 15 L48 32 Z" fill="#FFFFFF" stroke="#1F2328" stroke-width="2.4" stroke-linejoin="round"></path><rect x="20" y="18" width="12" height="14" fill="#1D3B57"></rect></g>
+          <text x="250" y="132" font-size="28" fill="#1F2328">the cottage</text>
+          <text x="830" y="30" font-size="19" fill="#4E5560">not to scale</text>
+
+          <g class="route" data-layer="town">
+            <path class="trace" pathLength="1000" d="M338 214 C 372 236, 410 252, 448 268 C 500 292, 548 318, 600 340 C 660 366, 720 384, 778 404 C 806 414, 830 420, 846 424" stroke="#B4562F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+            <text class="fade" x="430" y="240" font-size="23" fill="#B4562F" transform="rotate(22 430 240)">left along the towpath</text>
+          </g>
+
+          <g class="route" data-layer="wilmcote">
+            <path class="trace" pathLength="1000" d="M312 182 C 270 162, 232 140, 196 120 C 160 100, 116 86, 76 76 C 62 73, 50 71, 40 70" stroke="#B4562F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path class="fade" d="M56 58 L38 70 L58 82" stroke="#B4562F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+            <text class="fade" x="100" y="150" font-size="23" fill="#B4562F" transform="rotate(20 100 150)">right along the towpath</text>
+          </g>
+
+          <g class="route" data-layer="station">
+            <path class="trace" pathLength="1000" d="M210 318 C 224 300, 236 286, 252 276 C 272 264, 286 250, 296 236 C 304 226, 310 218, 316 212" stroke="#B4562F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+            <ellipse class="fade" cx="262" cy="270" rx="26" ry="20" stroke="#1D3B57" stroke-width="3" fill="none" transform="rotate(-12 262 270)"></ellipse>
+            <path class="fade" d="M290 300 C 330 320, 370 324, 404 318" stroke="#1D3B57" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+            <text class="fade" x="410" y="314" font-size="24" fill="#1D3B57">the turning people miss!</text>
+          </g>
+        </svg>
+      </div>
+      <p class="map-hint hand" aria-hidden="true">swipe the map sideways →</p>
+    </div>
+
+    <div class="cards">
+      <div class="dashed-card intro">
+        <p class="hand intro__title">Where to first?</p>
+        <p class="text">Choose a route above. A postcard will open with a photo, how long it takes on foot and a tip from us.</p>
+      </div>
+
+      <article class="postcard" data-card="town">
+        <Photo src={photos.narrowboat} alt="A narrowboat moored on the canal beside the towpath into Stratford" sizes={cardSizes} class="r-4x3 postcard__photo" />
+        <div class="postcard__body">
+          <div class="postcard__head">
+            <h3 class="h3--serif" data-title>Into Stratford</h3>
+            <span class="postcard__time" data-time><Fill value={routes.town.towpathTime} field="Into Stratford – towpath route time" placeholder="[XX] min" /></span>
+          </div>
+          <p class="postcard__route" data-desc>Out of the gate, turn left and follow the towpath into the centre of town.</p>
+          <p class="postcard__tip">“{routes.town.tip}”<br />– {site.hosts}</p>
+          <a href="/getting-here/#town" class="arrow-link small">Full directions<span class="sr-only">: into Stratford</span>&nbsp;→</a>
+        </div>
+      </article>
+
+      <article class="postcard" data-card="wilmcote">
+        <Photo src={photos.gate} alt="The cottage’s garden gate opening onto the canal towpath" sizes={cardSizes} class="r-4x3 postcard__photo" />
+        <div class="postcard__body">
+          <div class="postcard__head">
+            <h3 class="h3--serif" data-title>Towards Wilmcote</h3>
+            <span class="postcard__time" data-time>{routes.wilmcote.distance} · <Fill value={routes.wilmcote.time} field="Towards Wilmcote – time" placeholder="[XX] min" /></span>
+          </div>
+          <p class="postcard__route" data-desc>Out of the gate, turn right and follow the canal out into the countryside.</p>
+          <p class="postcard__tip">“{routes.wilmcote.tip}”<br />– {site.hosts}</p>
+          <Note field="Towards Wilmcote – your tip (design copy used until you supply your own)" />
+          <a href="/getting-here/#wilmcote" class="arrow-link small">Full directions<span class="sr-only">: towards Wilmcote</span>&nbsp;→</a>
+        </div>
+      </article>
+
+      <article class="postcard" data-card="station">
+        {missedTurningPhoto ? (
+          <Photo src={missedTurningPhoto} alt="The turning people most often miss on the walk from Stratford Parkway" sizes={cardSizes} class="r-4x3 postcard__photo" />
+        ) : (
+          <PhotoPlaceholder
+            label="Photo to add: the turning people most often miss"
+            text="Photo to add: the turning people most often miss"
+            field="Photo – photos/station-missed-turning.jpg"
+            class="postcard__photo"
+          />
+        )}
+        <div class="postcard__body">
+          <div class="postcard__head">
+            <h3 class="h3--serif" data-title>From the station</h3>
+            <span class="postcard__time" data-time>{site.stationWalk}</span>
+          </div>
+          <p class="postcard__route" data-desc>From Stratford Parkway to the cottage gate.</p>
+          <p class="postcard__tip">
+            {routes.station.missedTurning ? (
+              <>“{routes.station.missedTurning}”<br />– {site.hosts}</>
+            ) : (
+              <Fill value={null} field="From the station – the turning people most often miss" placeholder="[The turning people most often miss, and what to look out for.]" />
+            )}
+          </p>
+          <a href="/getting-here/#train" class="arrow-link small">Full directions<span class="sr-only">: from the station</span>&nbsp;→</a>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-status></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-routemap]').forEach((root) => {
+    const buttons = root.querySelectorAll<HTMLButtonElement>('.route-btn');
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const text = (card: Element, key: string) =>
+      card.querySelector(`[data-${key}]`)?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const route = btn.dataset.route!;
+        // Clear first and force a reflow so re-selecting a route replays the drawing.
+        root.dataset.active = '';
+        void root.offsetWidth;
+        root.dataset.active = route;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+
+        const card = root.querySelector(`[data-card="${route}"]`)!;
+        status.textContent = `${text(card, 'title')}: ${text(card, 'time')}. ${text(card, 'desc')}`;
+      }),
+    );
+  });
+</script>
+
+<style>
+  .gate-map { display: flex; flex-direction: column; gap: 28px; }
+
+  .route-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .route-btn {
+    min-height: 48px; padding: 12px 22px; border-radius: 999px;
+    font: inherit; font-weight: 600; font-size: 16px; cursor: pointer;
+    border: 1.5px solid var(--canal); background: transparent; color: var(--canal);
+  }
+  .route-btn:hover { background: #E9E4D8; }
+  .route-btn[aria-pressed='true'] { background: var(--canal); color: #FFFFFF; }
+
+  .gate-map__body { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .map-frame { flex: 999 1 560px; min-width: 0; background: var(--raised); border: 1px solid var(--rule); border-radius: 6px; padding: 12px; }
+  .map-scroll { overflow-x: auto; }
+  .map { display: block; width: 100%; height: auto; font-family: var(--hand); font-weight: 500; }
+  .map-hint { display: none; margin-top: 6px; font-size: 20px; text-align: right; }
+  @media (max-width: 600px) {
+    .map { min-width: 640px; }
+    .map-hint { display: block; }
+  }
+
+  .cards { flex: 1 1 320px; min-width: 0; }
+  .intro { border-radius: 6px; padding: 32px 28px; gap: 8px; }
+  .intro__title { font-size: 28px; }
+
+  .postcard {
+    background: #FFFFFF; border: 1px solid var(--rule); border-radius: 4px; padding: 14px 14px 22px;
+    box-shadow: 0 10px 24px rgba(31, 35, 40, 0.12);
+    display: flex; flex-direction: column; gap: 14px;
+    transform: rotate(-1.5deg);
+  }
+  .postcard :global(.postcard__photo) { border-radius: 2px; }
+  .postcard__body { padding: 0 8px; display: flex; flex-direction: column; gap: 8px; }
+  .postcard__head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+  .postcard__time { font-family: var(--hand); font-weight: 500; font-size: 26px; color: var(--accent); line-height: 1.2; }
+  .postcard__time :global(.todo) { color: inherit; }
+  .postcard__route { color: var(--text); font-size: 16px; }
+  .postcard__tip {
+    margin-top: 4px; padding-top: 10px; border-top: 1px dashed #D8CDB5;
+    font-family: var(--hand); font-weight: 500; font-size: 23px; color: var(--canal); line-height: 1.25;
+  }
+  .postcard__tip :global(.todo) { color: inherit; }
+
+  /* ----- Without JavaScript: every route drawn, postcards stacked below the map ----- */
+  .gate-map:not(.js-on) .route-buttons,
+  .gate-map:not(.js-on) .intro { display: none; }
+  .gate-map:not(.js-on) .gate-map__body { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+  .gate-map:not(.js-on) .map-frame,
+  .gate-map:not(.js-on) .cards { flex: none; }
+  .gate-map:not(.js-on) .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 28px; align-items: start; padding: 8px 4px; }
+
+  /* ----- With JavaScript: one route at a time ----- */
+  .js-on .route,
+  .js-on .postcard { display: none; }
+  .js-on[data-active='town'] .route[data-layer='town'],
+  .js-on[data-active='wilmcote'] .route[data-layer='wilmcote'],
+  .js-on[data-active='station'] .route[data-layer='station'] { display: inline; }
+  .js-on[data-active='town'] .postcard[data-card='town'],
+  .js-on[data-active='wilmcote'] .postcard[data-card='wilmcote'],
+  .js-on[data-active='station'] .postcard[data-card='station'] { display: flex; animation: card-in 0.45s ease-out; }
+  .js-on:not([data-active='']) .intro { display: none; }
+
+  .js-on .trace { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: trace-draw 1.6s ease-out forwards; }
+  .js-on .fade { opacity: 0; animation: trace-fade 0.5s ease-out 1.3s forwards; }
+
+  @keyframes trace-draw { to { stroke-dashoffset: 0; } }
+  @keyframes trace-fade { to { opacity: 1; } }
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(12px) rotate(-4deg); }
+    to { opacity: 1; transform: rotate(-1.5deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js-on .trace { animation: none; stroke-dashoffset: 0; }
+    .js-on .fade { animation: none; opacity: 1; }
+    .js-on .postcard { animation: none !important; }
+  }
+</style>

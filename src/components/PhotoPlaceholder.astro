@@ -1,0 +1,6 @@
+---
+interface Props { label: string; text: string; field: string; class?: string }
+const { label, text, field, class: cls = '' } = Astro.props;
+const comment = `<!-- TODO(DETAILS.md: ${field}) -->`;
+---
+<div role="img" aria-label={label} class={`photo-todo ${cls}`}>{text}</div><Fragment set:html={comment} />

@@ -1,0 +1,182 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
+import Fill from '../components/Fill.astro';
+import Note from '../components/Note.astro';
+import { photos, optionalPhoto } from '../data/photos';
+import { site, routes } from '../data/site';
+
+const title = 'Getting to the Cottage from Stratford Parkway Station';
+const description =
+  'Walking directions from Stratford Parkway station to our canalside cottage, arrival information for drivers, and the two walking routes into Stratford-upon-Avon.';
+
+const steps = [
+  {
+    file: 'station-01-leaving-platform',
+    alt: 'Leaving Stratford Parkway station',
+    label: 'Photo to add: leaving Stratford Parkway station',
+    text: 'Photo to add: leaving the station',
+    value: routes.station.step1,
+    field: 'From Stratford Parkway – Step 1, leaving the platform',
+    placeholder: '[Leaving the platform – which exit to take]',
+  },
+  {
+    file: 'station-02-key-turning',
+    alt: 'The key turning on the walk from the station',
+    label: 'Photo to add: the key turning',
+    text: 'Photo to add: the key turning',
+    value: routes.station.step2,
+    field: 'From Stratford Parkway – Step 2, the key turning',
+    placeholder: '[The turning towards Timothy’s Bridge Road]',
+  },
+  {
+    file: 'station-03-entrance',
+    alt: 'The entrance to the house and courtyard',
+    label: 'Photo to add: the entrance to the house',
+    text: 'Photo to add: our entrance',
+    value: routes.station.step3,
+    field: 'From Stratford Parkway – Step 3, your entrance and the courtyard',
+    placeholder: '[Our entrance, and the courtyard behind the main house]',
+  },
+];
+const stepSizes = '(min-width: 900px) 370px, (min-width: 600px) 50vw, 100vw';
+---
+<Base title={title} description={description}>
+  <section class="wrap stack top">
+    <p class="hand kicker">Getting here</p>
+    <h1 class="h1 top__h1">Getting to the cottage from Stratford Parkway station</h1>
+    <p class="lede top__lede">The cottage is about five minutes on foot from Stratford Parkway, so you can arrive without a car. If you’re driving, two free parking spaces wait by your patio.</p>
+    <nav aria-label="On this page" class="jump">
+      <a href="#train" class="btn btn--ghost btn--sm">Arrive by train</a>
+      <a href="#car" class="btn btn--ghost btn--sm">Arrive by car</a>
+      <a href="#town" class="btn btn--ghost btn--sm">Walk into Stratford</a>
+      <a href="#wilmcote" class="btn btn--ghost btn--sm">Explore towards Wilmcote</a>
+    </nav>
+  </section>
+
+  <!-- TRAIN -->
+  <section id="train" class="band">
+    <div class="wrap stack section">
+      <div class="heading-row">
+        <h2 class="h2 h2--sub">Arrive by train</h2>
+        <span class="hand heading-row__note">about 5 minutes on foot</span>
+        <Note field="Walk to Stratford Parkway – confirm “about 5 minutes”" />
+      </div>
+      <ol class="steps">
+        {steps.map((s, i) => {
+          const photo = optionalPhoto(s.file);
+          return (
+            <li>
+              {photo ? (
+                <Photo src={photo} alt={s.alt} sizes={stepSizes} class="r-4x3" />
+              ) : (
+                <PhotoPlaceholder label={s.label} text={s.text} field={`Photo – photos/${s.file}.jpg`} />
+              )}
+              <p><strong>{i + 1}.</strong> <Fill value={s.value} field={s.field} placeholder={s.placeholder} /></p>
+            </li>
+          );
+        })}
+      </ol>
+      {routes.station.missedTurning && (
+        <p class="hand missed">The turning people most often miss: {routes.station.missedTurning}</p>
+      )}
+      <p class="muted small">The exact address and arrival details come with your Airbnb booking confirmation.</p>
+    </div>
+  </section>
+
+  <!-- CAR -->
+  <section id="car" class="wrap car">
+    <div class="stack car__copy">
+      <h2 class="h2 h2--sub">Arrive by car</h2>
+      <p class="text">Two free parking spaces on site, right in front of your private patio and garden. <Fill value={routes.car.approach} field="Arriving by car – best approach road / anything to watch for" placeholder="[Add the best approach road and anything to look out for on arrival.]" /></p>
+    </div>
+    <div class="stack car__ev">
+      <h3 class="h3">Charging an electric car</h3>
+      <p class="text">A {site.ev.power} {site.ev.connector} charger is available by arrangement, at {site.ev.price}. Please ask before use.</p>
+    </div>
+  </section>
+
+  <!-- TOWN -->
+  <section id="town" class="on-canal">
+    <div class="wrap stack section">
+      <div class="stack town__intro">
+        <h2 class="h2 h2--sub">Walk into Stratford</h2>
+        <p>Two ways in, timed from the cottage gate to <Fill value={routes.town.landmark} field="Into Stratford – named town-centre landmark you timed to" placeholder="[a named town-centre landmark]" />. Leaving for a performance? Allow for the longer one after rain.</p>
+      </div>
+      <div class="ways">
+        <div class="way">
+          <div class="way__head"><h3 class="h3--serif">Along the towpath</h3><span class="hand way__time"><Fill value={routes.town.towpathTime} field="Into Stratford – towpath route time" placeholder="[XX] min" /></span></div>
+          <p>Out of the garden gate and turn left, then follow the canal into the centre of town. The first stretch has subsided and is officially closed while it awaits repair. In dry weather it is still passable with care, if you’re sure-footed and wearing sensible footwear.</p>
+        </div>
+        <div class="way">
+          <div class="way__head"><h3 class="h3--serif">Road, then towpath</h3><span class="hand way__time"><Fill value={routes.town.detourTime} field="Into Stratford – road-then-towpath detour time" placeholder="[XX] min" /></span></div>
+          <p>A simple detour: walk down Timothy’s Bridge Road for about ten minutes to the next canal bridge, then rejoin the towpath into town. The better choice in wet weather.</p>
+        </div>
+      </div>
+      <Photo src={photos.narrowboat} alt="The Stratford Canal towpath with a moored narrowboat" sizes="(min-width: 1200px) 1152px, 100vw" class="r-wide" />
+    </div>
+  </section>
+
+  <!-- WILMCOTE -->
+  <section id="wilmcote" class="wrap split wilmcote">
+    <div class="stack wilmcote__copy">
+      <div class="heading-row">
+        <h2 class="h2 h2--sub">Explore towards Wilmcote</h2>
+        <span class="hand heading-row__note">{routes.wilmcote.distance} · <Fill value={routes.wilmcote.time} field="Towards Wilmcote – time" placeholder="[XX] min" /></span>
+      </div>
+      <p class="text">Out of the gate and turn right. The towpath heads into the countryside to Wilmcote, with two country pubs and Mary Arden’s Farm, one of the Shakespeare family homes.</p>
+      <a href="/local-guide/" class="arrow-link">Make a day of it in our local guide&nbsp;→</a>
+    </div>
+    <div class="wilmcote__media">
+      <Photo src={photos.gate} alt="The cottage’s garden gate opening onto the canal towpath" sizes="(min-width: 940px) 560px, 100vw" class="r-4x3" />
+    </div>
+  </section>
+
+  <section class="band band--last">
+    <div class="wrap closing">
+      <p class="text">Ready to come and stay?</p>
+      <a href={site.airbnbUrl} class="btn">Check dates on Airbnb</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section { padding-top: 72px; padding-bottom: 72px; gap: 28px; }
+  .top { padding-top: 64px; padding-bottom: 40px; gap: 16px; }
+  .top__h1 { max-width: 52rem; }
+  .top__lede { max-width: 44rem; }
+  .jump { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
+
+  .heading-row { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; }
+  .heading-row__note { font-size: 24px; }
+  .heading-row__note :global(.todo) { color: inherit; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 24px; }
+  .steps li { display: flex; flex-direction: column; gap: 10px; }
+  .missed { font-size: 24px; }
+
+  .car { padding-top: 72px; padding-bottom: 72px; display: flex; flex-wrap: wrap; gap: 40px; }
+  .car > * { min-width: 0; }
+  .car__copy { flex: 1 1 380px; gap: 12px; }
+  .car__ev { flex: 1 1 380px; gap: 8px; background: var(--raised); border: 1px solid var(--rule); border-radius: 6px; padding: 24px 28px; }
+
+  .town__intro { gap: 10px; max-width: 46rem; }
+  .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
+  .way { border: 1px solid #3D5A75; border-radius: 6px; padding: 26px; display: flex; flex-direction: column; gap: 10px; }
+  .way__head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .way__time { font-size: 26px; color: #C9D8E6; }
+
+  .wilmcote { padding-top: 72px; padding-bottom: 88px; gap: 40px; }
+  .wilmcote__copy { flex: 1 1 400px; gap: 12px; }
+  .wilmcote__media { flex: 1 1 380px; }
+
+  .band--last { border-bottom: 0; }
+  .closing { padding-top: 40px; padding-bottom: 40px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+
+  @media (max-width: 600px) {
+    .section, .car { padding-top: 52px; padding-bottom: 52px; }
+    .top { padding-top: 40px; }
+    .wilmcote { padding-top: 52px; padding-bottom: 60px; }
+  }
+</style>

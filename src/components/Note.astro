@@ -1,0 +1,6 @@
+---
+// Invisible reminder: an HTML TODO comment for a fact the host should confirm.
+interface Props { field: string }
+const comment = `<!-- TODO(DETAILS.md: ${Astro.props.field}) -->`;
+---
+<Fragment set:html={comment} />
